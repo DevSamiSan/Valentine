@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚠ TEMPORAL BREACH DETECTED — CLASSIFIED</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT & RESET
+============================================================ */
+:root {
+  --crimson: #c8002a;
+  --rose: #ff1a4b;
+  --blush: #ff6b8a;
+  --gold: #d4a843;
+  --gold-light: #f0c96e;
+  --ivory: #f5efe6;
+  --void: #04000a;
+  --deep: #0a0012;
+  --teal: #00e5cc;
+  --electric: #4af7ff;
+  --glitch: #ff00ff;
+  --white: #ffffff;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  font-family: 'Rajdhani', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   CUSTOM CURSOR
+============================================================ */
+#cursor-ring {
+  position: fixed; width: 40px; height: 40px;
+  border: 1.5px solid rgba(200,0,42,0.6);
+  border-radius: 50%; pointer-events: none;
+  z-index: 10000; transition: transform 0.15s, border-color 0.3s, width 0.3s, height 0.3s;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+}
+#cursor-dot {
+  position: fixed; width: 5px; height: 5px;
+  background: var(--rose); border-radius: 50%;
+  pointer-events: none; z-index: 10001;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px var(--rose);
+}
+body:hover #cursor-ring { border-color: var(--rose); }
+
+/* ============================================================
+   CANVAS BACKGROUND
+============================================================ */
+#bg-canvas {
+  position: fixed; inset: 0; z-index: 0;
+}
+
+/* ============================================================
+   NOISE GRAIN
+============================================================ */
+.grain {
+  position: fixed; inset: -50%; width: 200%; height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.04; pointer-events: none; z-index: 2;
+  animation: grainShift 0.4s steps(3) infinite;
+}
+@keyframes grainShift {
+  0%   { transform: translate(0, 0); }
+  33%  { transform: translate(-2%, 3%); }
+  66%  { transform: translate(3%, -1%); }
+  100% { transform: translate(-1%, 2%); }
+}
+
+/* ============================================================
+   SCANLINES
+============================================================ */
+.scanlines {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 3px,
+    rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 4px
+  );
+}
+
+/* ============================================================
+   SCREEN SYSTEM
+============================================================ */
+.screen {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 1.2s cubic-bezier(0.4,0,0.2,1);
+}
+.screen.hidden { opacity: 0; pointer-events: none; }
+.screen.gone { display: none; }
+
+/* ============================================================
+   SCREEN 1 — BREACH ALERT
+============================================================ */
+#s1 { background: #000; }
+
+.breach-grid {
+  position: absolute; inset: 0; overflow: hidden; opacity: 0.15;
+  background-image:
+    linear-gradient(rgba(200,0,42,0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,0,42,0.4) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridPulse 4s ease-in-out infinite;
+}
+@keyframes gridPulse {
+  0%,100% { opacity: 0.1; }
+  50% { opacity: 0.25; }
+}
+
+.breach-corner {
+  position: absolute; width: 80px; height: 80px;
+  border-color: var(--rose); border-style: solid;
+  animation: cornerPulse 2s ease-in-out infinite;
+}
+.breach-corner.tl { top: 2rem; left: 2rem; border-width: 2px 0 0 2px; }
+.breach-corner.tr { top: 2rem; right: 2rem; border-width: 2px 2px 0 0; }
+.breach-corner.bl { bottom: 2rem; left: 2rem; border-width: 0 0 2px 2px; }
+.breach-corner.br { bottom: 2rem; right: 2rem; border-width: 0 2px 2px 0; }
+@keyframes cornerPulse {
+  0%,100% { opacity: 0.3; }
+  50% { opacity: 1; box-shadow: 0 0 20px var(--rose); }
+}
+
+.alert-icon {
+  font-size: clamp(3rem,8vw,6rem);
+  animation: alertSpin 1s linear infinite;
+  margin-bottom: 1.5rem;
+  filter: drop-shadow(0 0 30px var(--rose));
+}
+@keyframes alertSpin {
+  0%,100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.05); }
+}
+
+.alert-heading {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.65rem, 1.5vw, 0.85rem);
+  letter-spacing: 0.6em;
+  color: var(--rose);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  animation: flicker 3s infinite;
+}
+@keyframes flicker {
+  0%,90%,100% { opacity: 1; }
+  91% { opacity: 0.3; }
+  93% { opacity: 1; }
+  95% { opacity: 0.2; }
+  97% { opacity: 1; }
+}
+
+.terminal-box {
+  width: min(680px, 92vw);
+  background: rgba(0,255,60,0.03);
+  border: 1px solid rgba(0,255,60,0.25);
+  padding: clamp(1rem, 3vw, 2rem);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(0.6rem, 1.3vw, 0.78rem);
+  line-height: 2;
+  color: #00ff44;
+  position: relative;
+  overflow: hidden;
+}
+.terminal-box::before {
+  content: 'TEMPORAL SECURITY SYSTEM v9.2.1 — CLASSIFIED';
+  position: absolute; top: 0; left: 0; right: 0;
+  background: rgba(0,255,60,0.1);
+  padding: 0.3rem 1rem;
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  border-bottom: 1px solid rgba(0,255,60,0.2);
+  color: rgba(0,255,60,0.6);
+}
+.terminal-box .lines { padding-top: 1.5rem; }
+
+.t-line { display: block; opacity: 0; transform: translateX(-5px); transition: opacity 0.3s, transform 0.3s; }
+.t-line.show { opacity: 1; transform: none; }
+.t-line.err { color: #ff4455; }
+.t-line.warn { color: #ffcc00; }
+.t-line.ok { color: var(--teal); }
+.t-line.highlight { color: #fff; font-weight: bold; }
+.t-line.pink { color: #ff8aaa; }
+
+.cursor-blink { animation: blink 0.8s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.progress-wrap { width: min(680px, 92vw); margin-top: 1rem; }
+.progress-track { height: 3px; background: #111; position: relative; overflow: hidden; }
+.progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--crimson), var(--rose), var(--blush));
+  transition: width 0.08s linear;
+  box-shadow: 0 0 12px var(--rose), 0 0 30px rgba(255,26,75,0.4);
+}
+.progress-label {
+  display: flex; justify-content: space-between;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem; color: rgba(255,255,255,0.3);
+  margin-top: 0.4rem; letter-spacing: 0.1em;
+}
+
+/* ============================================================
+   SCREEN 2 — MAIN EXPERIENCE
+============================================================ */
+#s2 {
+  position: relative; overflow-y: auto; overflow-x: hidden;
+  display: block; background: transparent;
+  scroll-snap-type: y mandatory;
+}
+#s2 .inner { min-height: 100vh; position: relative; z-index: 10; }
+
+/* Sticky top bar */
+.top-bar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(4,0,10,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(200,0,42,0.2);
+  padding: 0.5rem 2rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.top-bar-left {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  color: rgba(255,255,255,0.3);
+}
+.top-bar-status {
+  font-family: 'Rajdhani', monospace;
+  font-size: 0.65rem; letter-spacing: 0.3em;
+  color: var(--teal);
+  animation: blink 2.5s step-end infinite;
+}
+.top-bar-right {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.2em;
+  color: rgba(255,255,255,0.3);
+}
+
+/* ── SECTION: HERO ── */
+.hero-section {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2rem; text-align: center;
+  position: relative;
+  scroll-snap-align: start;
+}
+
+.hero-eyebrow {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.55rem, 1.2vw, 0.72rem);
+  letter-spacing: 0.7em;
+  color: var(--rose);
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  opacity: 0; animation: riseIn 0.8s 0.3s forwards;
+}
+
+.hero-title {
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: clamp(3rem, 10vw, 8rem);
+  line-height: 0.9;
+  color: var(--white);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  opacity: 0; animation: riseIn 1s 0.6s forwards;
+  position: relative;
+}
+.hero-title .line1 { display: block; }
+.hero-title .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--crimson), var(--rose), var(--blush), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 40px rgba(200,0,42,0.6));
+  animation: riseIn 1s 0.6s forwards, gradientShift 6s 1.6s ease infinite;
+}
+@keyframes gradientShift {
+  0%,100% { filter: drop-shadow(0 0 30px rgba(200,0,42,0.5)); }
+  50% { filter: drop-shadow(0 0 60px rgba(255,100,140,0.8)); }
+}
+.hero-title .line3 { display: block; font-size: 0.45em; letter-spacing: 0.3em; font-weight: 400; color: rgba(255,255,255,0.5); margin-top: 0.5rem; }
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(0.6rem, 1.2vw, 0.75rem);
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.4em;
+  margin-top: 1.5rem;
+  opacity: 0; animation: riseIn 0.8s 1s forwards;
+}
+
+/* Wormhole canvas wrapper */
+.wormhole-section {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 4rem 2rem;
+  scroll-snap-align: start;
+  position: relative;
+}
+
+.wormhole-label {
+  font-family: 'Rajdhani', sans-serif; font-weight: 600;
+  font-size: clamp(0.55rem, 1.2vw, 0.7rem);
+  letter-spacing: 0.6em; color: var(--teal);
+  text-transform: uppercase; margin-bottom: 3rem;
+}
+
+.wormhole-frame {
+  position: relative;
+  width: min(480px, 85vw); height: min(480px, 85vw);
+}
+
+canvas#wormhole-canvas {
+  width: 100%; height: 100%; border-radius: 50%;
+  position: relative; z-index: 2;
+}
+
+.w-ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: wRingSpin var(--rs) linear infinite var(--rd);
+}
+
+.portal-center {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 38%; height: 38%; border-radius: 50%;
+  background: radial-gradient(circle, #200010 0%, #0a0002 50%, transparent 100%);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 5;
+  box-shadow: 0 0 60px rgba(200,0,42,0.6), inset 0 0 40px rgba(200,0,42,0.3);
+}
+
+.portal-heart {
+  animation: portalHeartbeat 1.1s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px var(--rose));
+}
+@keyframes portalHeartbeat {
+  0%,100% { transform: scale(1); }
+  14% { transform: scale(1.18); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.09); }
+}
+
+@keyframes wRingSpin {
+  from { transform: translate(-50%,-50%) rotate(0deg); }
+  to { transform: translate(-50%,-50%) rotate(360deg); }
+}
+
+.wormhole-tagline {
+  margin-top: 3rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  color: rgba(255,255,255,0.55);
+  text-align: center; max-width: 500px;
+  line-height: 1.8;
+}
+.wormhole-tagline strong { color: var(--gold-light); font-style: normal; }
+
+/* ── SECTION: MESSAGE ── */
+.message-section {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 4rem 2rem;
+  scroll-snap-align: start;
+}
+
+.msg-header {
+  text-align: center; margin-bottom: 3rem;
+}
+.msg-from {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  border: 1px solid rgba(200,0,42,0.4);
+  background: rgba(200,0,42,0.06);
+  padding: 0.4rem 1.2rem;
+  font-family: 'Rajdhani', sans-serif; font-weight: 600;
+  font-size: 0.65rem; letter-spacing: 0.35em;
+  color: var(--rose); text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.msg-from .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rose); animation: blink 1.5s step-end infinite; }
+
+.msg-doc {
+  width: min(780px, 94vw);
+  position: relative;
+}
+
+.doc-paper {
+  background: linear-gradient(160deg, #0e0018 0%, #160020 50%, #0a0015 100%);
+  border: 1px solid rgba(200,0,42,0.15);
+  position: relative; overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.03),
+    0 40px 80px rgba(0,0,0,0.8),
+    0 0 120px rgba(200,0,42,0.08);
+}
+
+.doc-paper::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    110deg,
+    transparent, transparent 30px,
+    rgba(200,0,42,0.012) 30px, rgba(200,0,42,0.012) 31px
+  );
+}
+
+.doc-header-strip {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.8rem 1.5rem;
+  border-bottom: 1px solid rgba(200,0,42,0.15);
+  background: rgba(200,0,42,0.04);
+}
+.doc-header-strip .dh-left, .doc-header-strip .dh-right {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem; letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.25);
+}
+.doc-header-strip .dh-center {
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 0.65rem; letter-spacing: 0.4em;
+  color: var(--rose);
+}
+
+.doc-stamp {
+  position: absolute; top: 5rem; right: 2rem;
+  width: 90px; height: 90px; border-radius: 50%;
+  border: 3px solid rgba(200,0,42,0.35);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transform: rotate(15deg);
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 0.45rem; letter-spacing: 0.2em;
+  color: rgba(200,0,42,0.35); text-align: center; text-transform: uppercase;
+  line-height: 1.6;
+}
+.doc-stamp::before {
+  content: ''; position: absolute; inset: 4px;
+  border-radius: 50%; border: 1px solid rgba(200,0,42,0.2);
+}
+
+.doc-body { padding: clamp(1.5rem, 4vw, 3rem) clamp(1.5rem, 5vw, 4rem); }
+
+.doc-salutation {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-weight: 300;
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 2rem;
+}
+
+.doc-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  line-height: 2.1;
+  color: rgba(255,255,255,0.82);
+  font-weight: 300;
+}
+
+.doc-text p { margin-bottom: 1.4em; }
+
+.doc-text .em {
+  color: var(--blush); font-style: italic;
+  text-shadow: 0 0 20px rgba(255,107,138,0.3);
+}
+.doc-text .gold { color: var(--gold-light); font-weight: 400; }
+.doc-text .teal-w { color: var(--teal); }
+.doc-text .glitch-w {
+  display: inline-block;
+  animation: wGlitch 8s ease-in-out infinite;
+  color: var(--teal);
+}
+@keyframes wGlitch {
+  0%,80%,100% { opacity: 1; transform: none; text-shadow: none; }
+  82% { opacity: 0.7; transform: skewX(-8deg) translateX(-3px); color: var(--glitch); text-shadow: 3px 0 var(--rose); }
+  84% { opacity: 1; transform: none; color: var(--teal); }
+}
+
+.doc-pull-quote {
+  margin: 2rem 0;
+  padding: 1.5rem 2rem;
+  border-left: 3px solid var(--rose);
+  background: rgba(200,0,42,0.04);
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  color: var(--white);
+  line-height: 1.7;
+  position: relative;
+}
+.doc-pull-quote::before {
+  content: '"';
+  position: absolute; top: -1rem; left: 1.5rem;
+  font-size: 4rem; color: rgba(200,0,42,0.2);
+  font-family: 'Cormorant Garamond', serif;
+  line-height: 1;
+}
+
+.doc-footer {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-top: 3rem; padding-top: 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.doc-coords {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem; letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.2); line-height: 2;
+}
+.doc-signature {
+  text-align: right;
+}
+.sig-from { font-family: 'Share Tech Mono', monospace; font-size: 0.55rem; color: rgba(255,255,255,0.2); margin-bottom: 0.4rem; letter-spacing: 0.15em; }
+.sig-name {
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: var(--gold-light);
+  text-shadow: 0 0 30px rgba(212,168,67,0.5);
+}
+
+/* Data strip at bottom of doc */
+.doc-data-strip {
+  border-top: 1px solid rgba(200,0,42,0.1);
+  padding: 0.6rem 1.5rem;
+  display: flex; gap: 2rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.5rem; color: rgba(255,255,255,0.12);
+  letter-spacing: 0.1em; overflow: hidden;
+}
+.data-item { white-space: nowrap; }
+
+/* ── SECTION: DECODE ── */
+.decode-section {
+  padding: 4rem 2rem;
+  display: flex; flex-direction: column;
+  align-items: center;
+  scroll-snap-align: start;
+}
+
+.decode-title {
+  font-family: 'Rajdhani', sans-serif; font-weight: 300;
+  font-size: 0.65rem; letter-spacing: 0.6em;
+  color: rgba(255,255,255,0.2); text-transform: uppercase;
+  text-align: center; margin-bottom: 2rem;
+}
+
+.binary-block {
+  width: min(700px, 92vw);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(0.45rem, 1vw, 0.6rem);
+  color: rgba(200,0,42,0.2);
+  line-height: 1.9; text-align: center;
+  word-break: break-all;
+  position: relative; overflow: hidden;
+  max-height: 120px;
+}
+.binary-block::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 80px;
+  background: linear-gradient(transparent, var(--void));
+}
+.binary-block .heart-hidden {
+  color: var(--rose); font-size: 1.2em;
+  animation: blink 1.5s step-end infinite;
+}
+
+/* ── CTA ── */
+.cta-section {
+  min-height: 60vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 4rem 2rem; text-align: center;
+  scroll-snap-align: start;
+}
+
+.cta-top {
+  font-family: 'Rajdhani', sans-serif; font-weight: 300;
+  font-size: 0.65rem; letter-spacing: 0.6em;
+  color: rgba(255,255,255,0.25); text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+
+.cta-big-text {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.5rem, 5vw, 3.5rem);
+  color: var(--white);
+  line-height: 1.2; margin-bottom: 1.5rem;
+  font-weight: 400;
+}
+.cta-big-text .rose-line {
+  display: block;
+  background: linear-gradient(90deg, var(--rose), var(--blush), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cta-desc {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: rgba(255,255,255,0.45);
+  max-width: 480px; line-height: 1.9;
+  margin-bottom: 3rem; font-style: italic;
+}
+
+.btn-group { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+.btn-primary {
+  position: relative; overflow: hidden;
+  background: none;
+  border: 1.5px solid var(--rose);
+  color: var(--white);
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: clamp(0.7rem, 1.5vw, 0.85rem);
+  letter-spacing: 0.35em; text-transform: uppercase;
+  padding: 1rem 2.5rem; cursor: none;
+  transition: color 0.4s;
+}
+.btn-primary::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--rose);
+  transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  z-index: -1;
+}
+.btn-primary:hover::before { transform: none; }
+
+.btn-secondary {
+  background: none; border: 1.5px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.5);
+  font-family: 'Rajdhani', sans-serif; font-weight: 600;
+  font-size: clamp(0.7rem, 1.5vw, 0.85rem);
+  letter-spacing: 0.35em; text-transform: uppercase;
+  padding: 1rem 2.5rem; cursor: none;
+  transition: all 0.3s;
+}
+.btn-secondary:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.8); }
+
+/* ============================================================
+   SCREEN 3 — FINALE
+============================================================ */
+#s3 {
+  background: var(--void); z-index: 200;
+  overflow: hidden;
+}
+
+#finale-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+
+.finale-content {
+  position: relative; z-index: 5;
+  text-align: center; padding: 2rem;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 1.5rem;
+}
+
+.finale-icon {
+  font-size: clamp(4rem, 12vw, 8rem);
+  animation: finalHeartbeat 0.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 40px var(--rose)) drop-shadow(0 0 80px rgba(200,0,42,0.5));
+}
+@keyframes finalHeartbeat {
+  0%,100% { transform: scale(1); }
+  14% { transform: scale(1.2); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.12); }
+}
+
+.finale-year {
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: 0.65rem; letter-spacing: 0.7em;
+  color: var(--teal); text-transform: uppercase;
+}
+
+.finale-title {
+  font-family: 'Cinzel', serif; font-weight: 900;
+  font-size: clamp(2.5rem, 9vw, 7rem);
+  line-height: 0.9; text-transform: uppercase;
+  background: linear-gradient(135deg, #fff 0%, var(--blush) 40%, var(--gold) 70%, #fff 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 60px rgba(200,0,42,0.4));
+  animation: finaleGlow 3s ease-in-out infinite alternate;
+}
+@keyframes finaleGlow {
+  from { filter: drop-shadow(0 0 40px rgba(200,0,42,0.3)); }
+  to { filter: drop-shadow(0 0 80px rgba(200,0,42,0.7)) drop-shadow(0 0 140px rgba(255,100,140,0.3)); }
+}
+
+.finale-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-size: clamp(1rem, 2.5vw, 1.4rem);
+  color: rgba(255,255,255,0.55); max-width: 520px;
+  line-height: 1.9;
+}
+.finale-sub em { color: var(--blush); font-style: normal; }
+
+.finale-divider {
+  width: 200px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rose), transparent);
+}
+
+.copy-btn {
+  background: linear-gradient(135deg, var(--crimson) 0%, #8b001e 100%);
+  border: none; color: var(--white);
+  font-family: 'Rajdhani', sans-serif; font-weight: 700;
+  font-size: clamp(0.7rem, 1.5vw, 0.85rem);
+  letter-spacing: 0.4em; text-transform: uppercase;
+  padding: 1.1rem 3rem; cursor: none;
+  box-shadow: 0 0 40px rgba(200,0,42,0.5), 0 0 80px rgba(200,0,42,0.2);
+  animation: copyPulse 2.5s ease-in-out infinite;
+  transition: transform 0.2s;
+}
+.copy-btn:hover { transform: scale(1.04); }
+@keyframes copyPulse {
+  0%,100% { box-shadow: 0 0 40px rgba(200,0,42,0.5); }
+  50% { box-shadow: 0 0 70px rgba(200,0,42,0.9), 0 0 130px rgba(200,0,42,0.3); }
+}
+
+.copied-msg {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.3em;
+  color: var(--teal); opacity: 0;
+  transition: opacity 0.4s; margin-top: -0.5rem;
+}
+
+.back-btn {
+  background: none; border: none; cursor: none;
+  font-family: 'Rajdhani', sans-serif; font-weight: 400;
+  font-size: 0.65rem; letter-spacing: 0.3em;
+  color: rgba(255,255,255,0.2); text-transform: uppercase;
+  transition: color 0.3s; padding: 0.5rem;
+}
+.back-btn:hover { color: rgba(255,255,255,0.5); }
+
+/* Confetti particles */
+.cf-particle {
+  position: fixed; pointer-events: none;
+  font-size: var(--cfs);
+  animation: cfFall var(--cfd) cubic-bezier(0.25,0.46,0.45,0.94) var(--cfdel) forwards;
+  top: -60px; z-index: 9999;
+}
+@keyframes cfFall {
+  0% { opacity: 0; transform: translateY(0) translateX(0) rotate(0deg) scale(1); }
+  10% { opacity: 1; }
+  90% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(105vh) translateX(var(--cfx)) rotate(var(--cfr)) scale(0.4); }
+}
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute; bottom: 2rem; left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Rajdhani', sans-serif; font-weight: 300;
+  font-size: 0.6rem; letter-spacing: 0.5em;
+  color: rgba(255,255,255,0.2); text-transform: uppercase;
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+@keyframes scrollBounce {
+  0%,100% { transform: translateX(-50%) translateY(0); opacity: 0.4; }
+  50% { transform: translateX(-50%) translateY(8px); opacity: 0.8; }
+}
+
+/* Hover glow on interactive */
+button:hover ~ * { --glow: 1; }
+
+/* General reveal animation */
+.reveal { opacity: 0; transform: translateY(25px); transition: opacity 0.8s, transform 0.8s; }
+.reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- Ambient grain & scanlines -->
+<div class="grain"></div>
+<div class="scanlines"></div>
+
+<!-- Background canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ===================================================
+     SCREEN 1 — BREACH TERMINAL
+=================================================== -->
+<div class="screen" id="s1">
+  <div class="breach-grid"></div>
+  <div class="breach-corner tl"></div>
+  <div class="breach-corner tr"></div>
+  <div class="breach-corner bl"></div>
+  <div class="breach-corner br"></div>
+
+  <div class="alert-icon">⚠</div>
+  <div class="alert-heading">Temporal Security System — Unauthorized Access Detected</div>
+
+  <div class="terminal-box">
+    <div class="lines" id="term-lines"></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+    <div class="progress-label">
+      <span>DECRYPTION IN PROGRESS</span>
+      <span id="prog-pct">0%</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================
+     SCREEN 2 — MAIN EXPERIENCE
+=================================================== -->
+<div class="screen hidden gone" id="s2">
+  <div class="inner">
+
+    <!-- Top sticky bar -->
+    <div class="top-bar">
+      <span class="top-bar-left">TEMPORAL_ARCHIVE · MSG_ID: V-2089-02-14-∞</span>
+      <span class="top-bar-status">● SIGNAL ACTIVE</span>
+      <span class="top-bar-right">ENCRYPTION: QUANTUM-LOVE-256 · VERIFIED ✓</span>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero-section">
+      <div class="hero-eyebrow">⚡ Encrypted love letter — transmitted across 64 years ⚡</div>
+      <h1 class="hero-title">
+        <span class="line1">A Love Letter</span>
+        <span class="line2">Through Time</span>
+        <span class="line3">// ORIGIN: FEBRUARY 14, 2089 — ARRIVAL: FEBRUARY 14, 2025 //</span>
+      </h1>
+      <p class="hero-sub">// CLASSIFIED · TEMPORAL ARCHIVE · DECRYPTION COMPLETE //</p>
+      <div class="scroll-hint">↓ Scroll to receive the transmission ↓</div>
+    </section>
+
+    <!-- WORMHOLE -->
+    <section class="wormhole-section">
+      <div class="wormhole-label reveal">◈ Temporal Wormhole — Bridging 2025 ↔ 2089 ◈</div>
+      <div class="wormhole-frame reveal">
+        <canvas id="wormhole-canvas" width="480" height="480"></canvas>
+
+        <!-- Rings -->
+        <div class="w-ring" style="width:100%;height:100%;border-color:rgba(200,0,42,0.15);--rs:40s;--rd:normal;"></div>
+        <div class="w-ring" style="width:88%;height:88%;border-color:rgba(255,107,138,0.2);--rs:28s;--rd:reverse;border-style:dashed;"></div>
+        <div class="w-ring" style="width:76%;height:76%;border-color:rgba(0,229,204,0.15);--rs:20s;--rd:normal;"></div>
+        <div class="w-ring" style="width:64%;height:64%;border-color:rgba(212,168,67,0.2);--rs:14s;--rd:reverse;border-style:dotted;"></div>
+        <div class="w-ring" style="width:52%;height:52%;border-color:rgba(200,0,42,0.25);--rs:9s;--rd:normal;"></div>
+
+        <div class="portal-center">
+          <svg class="portal-heart" width="60" height="54" viewBox="0 0 100 90">
+            <defs>
+              <radialGradient id="hg" cx="50%" cy="40%">
+                <stop offset="0%" stop-color="#ff6b8a"/>
+                <stop offset="60%" stop-color="#c8002a"/>
+                <stop offset="100%" stop-color="#7a0018"/>
+              </radialGradient>
+            </defs>
+            <path d="M50 85 C30 70 5 55 5 30 C5 15 15 5 30 5 C40 5 47 10 50 18 C53 10 60 5 70 5 C85 5 95 15 95 30 C95 55 70 70 50 85Z" fill="url(#hg)"/>
+          </svg>
+        </div>
+      </div>
+
+      <p class="wormhole-tagline reveal">
+        In 2089, scientists discovered that <strong>love</strong> is the only force
+        that leaves a permanent echo in the fabric of spacetime —
+        a quantum signature that <strong>never decays.</strong>
+      </p>
+    </section>
+
+    <!-- MESSAGE -->
+    <section class="message-section">
+      <div class="msg-header reveal">
+        <div class="msg-from">
+          <span class="dot"></span>
+          Transmission Origin: Year 2089 · Arrival: Valentine's Day 2025
+        </div>
+      </div>
+
+      <div class="msg-doc reveal">
+        <div class="doc-paper">
+          <div class="doc-header-strip">
+            <span class="dh-left">TEMPORAL_MSG_ID: V-2089-02-14-∞ · CLASS: OMEGA-LOVE</span>
+            <span class="dh-center">DECRYPTED · AUTHENTICATED</span>
+            <span class="dh-right">CARRIER: Ω-7 Temporal Wave</span>
+          </div>
+
+          <div class="doc-stamp">
+            TEMPORAL<br>AUTHORITY<br>2089<br>✓ VERIFIED
+          </div>
+
+          <div class="doc-body">
+            <div class="doc-salutation">To you, reading this across time —</div>
+
+            <div class="doc-text">
+              <p>
+                I am writing this from the year <span class="gold">2089</span>,
+                in the precise moment our quantum physicists confirmed what poets
+                have always known: that a single genuine act of love
+                sends a <span class="em">ripple through spacetime</span>
+                that propagates across centuries without losing amplitude.
+              </p>
+
+              <p>
+                We built a machine to find these ripples. To locate their origins.
+                And every single time we aimed it at the 21st century,
+                it pointed to <span class="teal-w">one specific coordinate</span> —
+                this day, this moment, the space between
+                two people who feel something real.
+              </p>
+
+              <div class="doc-pull-quote">
+                The universe keeps receipts. Every glance that lingered a second too long.
+                Every text you hesitated before sending. Every time you chose
+                someone — that moment is <span class="glitch-w">permanent.</span>
+              </div>
+
+              <p>
+                We sent this letter back through the wormhole not because
+                it was scientifically important — but because
+                <span class="em">love deserves witnesses.</span>
+                And sometimes, across all of time and space,
+                a person just needs to hear it clearly:
+              </p>
+            </div>
+
+            <div class="doc-pull-quote" style="border-left-color:var(--gold);font-size:clamp(1.1rem,3vw,1.6rem);text-align:center;letter-spacing:0.05em;">
+              You are worth crossing time for.
+            </div>
+
+            <div class="doc-text">
+              <p>
+                Send this to someone you love —
+                not because it's Valentine's Day,
+                but because the universe already knows how you feel,
+                and it's time <span class="gold">they</span> knew too.
+              </p>
+            </div>
+
+            <div class="doc-footer">
+              <div class="doc-coords">
+                ORIGIN: 14.02.2089 · 03:14:59.∞ UTC<br>
+                TEMPORAL COORDS: ψ=0.∞ · φ=love<br>
+                WORMHOLE STABILITY: 99.999%<br>
+                QUANTUM SIGNATURE: AUTH ✓
+              </div>
+              <div class="doc-signature">
+                <div class="sig-from">Transmitted by —</div>
+                <div class="sig-name">Someone who always loved you ✦</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="doc-data-strip">
+            <span class="data-item">01001000 01000001 01010000 01010000 01011001</span>
+            <span class="data-item">· LOVE IS ETERNAL ·</span>
+            <span class="data-item">01010110 01000001 01001100 01000101 01001110 01010100 01001001 01001110 01000101</span>
+            <span class="data-item">∞</span>
+            <span class="data-item">QUANTUM-AUTHENTICATED · TEMPORAL-VERIFIED · LOVE-CERTIFIED</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BINARY DECODE -->
+    <section class="decode-section">
+      <div class="decode-title">// Recovered temporal data — quantum noise layer //</div>
+      <div class="binary-block" id="binBlock">
+        01001000 01000001 01010000 01010000 01011001 00100000 01010110 01000001 01001100 01000101 01001110 01010100 01001001 01001110 01000101
+        · LOVE · 01001100 01001111 01010110 01000101 00100000 01001001 01010011
+        <span class="heart-hidden"> ♥ </span>
+        01000101 01010100 01000101 01010010 01001110 01000001 01001100 · ∞ · 01011001 01001111 01010101 00100000 01000001 01010010 01000101 00100000 01010111 01001111 01010010 01010100 01001000 00100000 01001001 01010100 ·
+        LOVE IS ETERNAL · 01001000 01000001 01010000 01010000 01011001 00100000 01010110 01000001 01001100 01000101 01001110 01010100 01001001 01001110 01000101 ·
+        YOU · ARE · LOVED · ACROSS · TIME ·
+        01001000 01000001 01010000 01010000 01011001
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+      <div class="cta-top reveal">◈ End of Transmission ◈</div>
+      <h2 class="cta-big-text reveal">
+        Now it's your turn.
+        <span class="rose-line">Tell them.</span>
+      </h2>
+      <p class="cta-desc reveal">
+        The wormhole stays open for exactly one more moment.
+        Don't let it close without sending this to the person
+        who deserves to know.
+      </p>
+      <div class="btn-group reveal">
+        <button class="btn-primary" onclick="showFinale()">
+          ♥ Send Across Time ♥
+        </button>
+        <button class="btn-secondary" onclick="copyLink()">
+          Copy Link
+        </button>
+      </div>
+    </section>
+
+  </div><!-- /inner -->
+</div>
+
+<!-- ===================================================
+     SCREEN 3 — FINALE
+=================================================== -->
+<div class="screen hidden gone" id="s3">
+  <canvas id="finale-canvas"></canvas>
+  <div class="finale-content">
+    <div class="finale-icon">💌</div>
+    <div class="finale-year">Year 2089 → Year 2025 · Signal Received ✓</div>
+    <h2 class="finale-title">Happy<br>Valentine's</h2>
+    <div class="finale-divider"></div>
+    <p class="finale-sub">
+      Real love doesn't need a wormhole —<br>
+      it just needs <em>you</em> to say it.
+    </p>
+    <button class="copy-btn" onclick="copyLink()">⬡ Copy & Share This Moment ⬡</button>
+    <p class="copied-msg" id="copiedMsg">✓ Link copied to clipboard!</p>
+    <button class="back-btn" onclick="goBack()">← Return to the message</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CURSOR
+============================================================ */
+const cursorRing = document.getElementById('cursor-ring');
+const cursorDot = document.getElementById('cursor-dot');
+let mx=0, my=0, cx=0, cy=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursorDot.style.left = mx+'px'; cursorDot.style.top = my+'px';
+});
+(function animCursor() {
+  cx += (mx-cx)*0.1; cy += (my-cy)*0.1;
+  cursorRing.style.left = cx+'px'; cursorRing.style.top = cy+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('button, a').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursorRing.style.width='60px'; cursorRing.style.height='60px'; cursorRing.style.borderColor='var(--blush)'; });
+  el.addEventListener('mouseleave', () => { cursorRing.style.width='40px'; cursorRing.style.height='40px'; cursorRing.style.borderColor=''; });
+});
+
+/* ============================================================
+   BACKGROUND STARFIELD CANVAS
+============================================================ */
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+let stars=[], bgW, bgH;
+function resizeBg() {
+  bgW = bgCanvas.width = window.innerWidth;
+  bgH = bgCanvas.height = window.innerHeight;
+}
+resizeBg();
+window.addEventListener('resize', resizeBg);
+
+for(let i=0; i<300; i++) {
+  stars.push({
+    x: Math.random(), y: Math.random(),
+    r: Math.random()*1.5+0.3,
+    color: ['#ffffff','#ffaacc','#aaffee','#ffddaa'][Math.floor(Math.random()*4)],
+    sp: Math.random()*0.5+0.1,
+    phase: Math.random()*Math.PI*2,
+    freq: Math.random()*0.02+0.01
+  });
+}
+
+let bgT = 0;
+function drawBg() {
+  bgCtx.clearRect(0,0,bgW,bgH);
+  bgCtx.fillStyle = '#04000a';
+  bgCtx.fillRect(0,0,bgW,bgH);
+
+  // Deep nebula gradient
+  const nebula = bgCtx.createRadialGradient(bgW*0.5, bgH*0.4, 0, bgW*0.5, bgH*0.4, bgW*0.7);
+  nebula.addColorStop(0, 'rgba(80,0,30,0.18)');
+  nebula.addColorStop(0.5, 'rgba(30,0,60,0.1)');
+  nebula.addColorStop(1, 'transparent');
+  bgCtx.fillStyle = nebula;
+  bgCtx.fillRect(0,0,bgW,bgH);
+
+  // Secondary nebula
+  const neb2 = bgCtx.createRadialGradient(bgW*0.2, bgH*0.7, 0, bgW*0.2, bgH*0.7, bgW*0.4);
+  neb2.addColorStop(0, 'rgba(0,50,50,0.12)');
+  neb2.addColorStop(1, 'transparent');
+  bgCtx.fillStyle = neb2;
+  bgCtx.fillRect(0,0,bgW,bgH);
+
+  // Stars
+  bgT += 0.5;
+  stars.forEach(s => {
+    const opacity = 0.3 + 0.6*Math.abs(Math.sin(bgT*s.freq + s.phase));
+    bgCtx.globalAlpha = opacity;
+    bgCtx.fillStyle = s.color;
+    bgCtx.beginPath();
+    bgCtx.arc(s.x*bgW, s.y*bgH, s.r, 0, Math.PI*2);
+    bgCtx.fill();
+  });
+  bgCtx.globalAlpha = 1;
+
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+/* ============================================================
+   TERMINAL BOOT SEQUENCE
+============================================================ */
+const termLines = document.getElementById('term-lines');
+const progFill = document.getElementById('prog-fill');
+const progPct = document.getElementById('prog-pct');
+
+const LINES = [
+  { t: 'TEMPORAL SECURITY SYSTEM v9.2.1', cls: '', d: 0 },
+  { t: '> Initializing quantum decoder array...', cls: '', d: 350 },
+  { t: '> [OK] Time-space coordinate lock confirmed', cls: 'ok', d: 800 },
+  { t: '> [OK] Wormhole carrier Omega-7 detected', cls: 'ok', d: 1200 },
+  { t: '> SCANNING INCOMING SIGNAL...', cls: '', d: 1600 },
+  { t: '', cls: '', d: 2100 },
+  { t: '> ⚠  ANOMALY: SIGNAL ORIGIN — YEAR 2089', cls: 'err', d: 2300 },
+  { t: '> ⚠  WARNING: Non-linear temporal event', cls: 'warn', d: 2700 },
+  { t: '> SOURCE AUTHENTICATION: TEMPORAL ORIGIN CONFIRMED', cls: 'ok', d: 3200 },
+  { t: '> DECRYPTION ALGORITHM: QUANTUM-LOVE-256', cls: '', d: 3700 },
+  { t: '> [████░░░░░░░░░░░░░░░░] 24% — decoding headers', cls: '', d: 4100 },
+  { t: '> [████████░░░░░░░░░░░░] 48% — reconstructing quantum signature', cls: '', d: 4600 },
+  { t: '> [████████████░░░░░░░░] 65% — authenticating temporal seal', cls: '', d: 5200 },
+  { t: '> [████████████████░░░░] 82% — translating love frequency', cls: 'ok', d: 5800 },
+  { t: '> [████████████████████] 100% — DECRYPTION COMPLETE', cls: 'ok', d: 6400 },
+  { t: '', cls: '', d: 6800 },
+  { t: '> MESSAGE TYPE: ♥  LOVE LETTER (CLASSIFIED: OMEGA)', cls: 'pink', d: 7000 },
+  { t: '> RECIPIENT: You — February 14, 2025', cls: 'pink', d: 7400 },
+  { t: '> AUTHENTICITY: VERIFIED · TEMPORAL SEAL: INTACT', cls: 'ok', d: 7800 },
+  { t: '', cls: '', d: 8200 },
+  { t: '> Preparing display interface...', cls: 'highlight', d: 8500 },
+];
+
+LINES.forEach((l, i) => {
+  setTimeout(() => {
+    const span = document.createElement('span');
+    span.className = `t-line ${l.cls}`;
+    span.textContent = l.t;
+    if(i === LINES.length-1) span.innerHTML += ' <span class="cursor-blink">█</span>';
+    termLines.appendChild(span);
+    setTimeout(() => span.classList.add('show'), 10);
+
+    const prog = Math.min(100, (i / (LINES.length-1)) * 100);
+    progFill.style.width = prog + '%';
+    progPct.textContent = Math.round(prog) + '%';
+  }, l.d);
+});
+
+setTimeout(() => {
+  const s1 = document.getElementById('s1');
+  s1.classList.add('hidden');
+  setTimeout(() => {
+    s1.classList.add('gone');
+    const s2 = document.getElementById('s2');
+    s2.classList.remove('gone');
+    setTimeout(() => s2.classList.remove('hidden'), 30);
+    initWormhole();
+    initRevealObserver();
+  }, 1200);
+}, 9500);
+
+/* ============================================================
+   WORMHOLE CANVAS
+============================================================ */
+function initWormhole() {
+  const canvas = document.getElementById('wormhole-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx2 = W/2, cy2 = H/2;
+  let wT = 0;
+
+  const DOTS = [];
+  for(let i=0; i<350; i++) {
+    const angle = Math.random()*Math.PI*2;
+    const radius = Math.random()*Math.random()*W*0.44;
+    DOTS.push({
+      angle, radius,
+      speed: (0.003 + Math.random()*0.008) * (Math.random()<0.5?1:-1),
+      color: ['#c8002a','#ff1a4b','#ff6b8a','#d4a843','#00e5cc','#ffffff'][Math.floor(Math.random()*6)],
+      size: Math.random()*2+0.5,
+      opacity: Math.random()*0.7+0.2
+    });
+  }
+
+  function drawWormhole() {
+    ctx.clearRect(0,0,W,H);
+
+    // Deep space background
+    const bg = ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,W*0.5);
+    bg.addColorStop(0,'rgba(20,0,30,0.95)');
+    bg.addColorStop(0.4,'rgba(10,0,20,0.98)');
+    bg.addColorStop(1,'rgba(4,0,10,1)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0,0,W,H);
+
+    // Wormhole glow layers
+    for(let l=0; l<5; l++) {
+      const r = W*0.4 - l*W*0.05;
+      const grad = ctx.createRadialGradient(cx2,cy2,r*0.3,cx2,cy2,r);
+      grad.addColorStop(0,'transparent');
+      grad.addColorStop(0.7,'transparent');
+      const colors = ['rgba(200,0,42,0.06)','rgba(255,107,138,0.04)','rgba(0,229,204,0.03)','rgba(212,168,67,0.04)','rgba(255,0,255,0.02)'];
+      grad.addColorStop(0.85, colors[l]);
+      grad.addColorStop(1,'transparent');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,W,H);
+    }
+
+    wT += 0.008;
+
+    // Rotating dot field
+    DOTS.forEach(d => {
+      d.angle += d.speed;
+      const x = cx2 + Math.cos(d.angle + wT*0.5) * d.radius;
+      const y = cy2 + Math.sin(d.angle + wT*0.3) * d.radius;
+      const distRatio = d.radius / (W*0.45);
+      const op = d.opacity * (0.3 + 0.7*distRatio);
+
+      ctx.globalAlpha = op;
+      ctx.fillStyle = d.color;
+      ctx.beginPath();
+      ctx.arc(x, y, d.size, 0, Math.PI*2);
+      ctx.fill();
+    });
+
+    // Energy streams
+    for(let s=0; s<8; s++) {
+      const sAngle = (s/8)*Math.PI*2 + wT*0.4;
+      const streamColors = s%2===0 ? 'rgba(200,0,42,' : 'rgba(0,229,204,';
+      ctx.globalAlpha = 0.2;
+      ctx.strokeStyle = streamColors + '0.6)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx2, cy2);
+      for(let i=0; i<30; i++) {
+        const r = (i/30)*W*0.42;
+        const a = sAngle + Math.sin(i*0.3+wT)*0.4;
+        ctx.lineTo(cx2+Math.cos(a)*r, cy2+Math.sin(a)*r);
+      }
+      ctx.stroke();
+    }
+
+    // Center void
+    const void2 = ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,W*0.2);
+    void2.addColorStop(0,'rgba(10,0,20,1)');
+    void2.addColorStop(0.5,'rgba(10,0,20,0.9)');
+    void2.addColorStop(0.8,'rgba(10,0,20,0.3)');
+    void2.addColorStop(1,'transparent');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = void2;
+    ctx.fillRect(0,0,W,H);
+
+    // Outer ring glow
+    const outerGlow = ctx.createRadialGradient(cx2,cy2,W*0.38,cx2,cy2,W*0.5);
+    outerGlow.addColorStop(0,'rgba(200,0,42,0.15)');
+    outerGlow.addColorStop(0.5,'rgba(200,0,42,0.05)');
+    outerGlow.addColorStop(1,'transparent');
+    ctx.fillStyle = outerGlow;
+    ctx.fillRect(0,0,W,H);
+
+    // Clip to circle
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.beginPath();
+    ctx.arc(cx2,cy2,W*0.5,0,Math.PI*2);
+    ctx.fillStyle = 'rgba(0,0,0,1)';
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+
+    requestAnimationFrame(drawWormhole);
+  }
+  drawWormhole();
+}
+
+/* ============================================================
+   SCROLL REVEAL
+============================================================ */
+function initRevealObserver() {
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+}
+
+/* ============================================================
+   FINALE
+============================================================ */
+function showFinale() {
+  const s3 = document.getElementById('s3');
+  s3.classList.remove('gone');
+  setTimeout(() => s3.classList.remove('hidden'), 30);
+  fireConfetti();
+  initFinaleCanvas();
+}
+
+function goBack() {
+  const s3 = document.getElementById('s3');
+  s3.classList.add('hidden');
+  setTimeout(() => s3.classList.add('gone'), 1200);
+}
+
+function initFinaleCanvas() {
+  const canvas = document.getElementById('finale-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+
+  const hearts = [];
+  for(let i=0; i<80; i++) {
+    hearts.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      vx: (Math.random()-0.5)*0.5,
+      vy: -Math.random()*0.8-0.3,
+      size: Math.random()*20+6,
+      opacity: Math.random()*0.4+0.1,
+      rot: Math.random()*Math.PI*2,
+      rotSpeed: (Math.random()-0.5)*0.02,
+      color: ['#c8002a','#ff1a4b','#ff6b8a','#d4a843','#fff'][Math.floor(Math.random()*5)]
+    });
+  }
+
+  function drawHeart(ctx, x, y, size, color, opacity) {
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    const s = size/10;
+    ctx.translate(x, y);
+    ctx.moveTo(0, -3*s);
+    ctx.bezierCurveTo(5*s,-8*s, 10*s,-3*s, 0, 4*s);
+    ctx.bezierCurveTo(-10*s,-3*s, -5*s,-8*s, 0, -3*s);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFinale() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Background gradient
+    const bg = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width*0.8);
+    bg.addColorStop(0,'rgba(30,0,15,0.95)');
+    bg.addColorStop(1,'rgba(4,0,10,0.98)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Floating hearts
+    hearts.forEach(h => {
+      h.x += h.vx; h.y += h.vy; h.rot += h.rotSpeed;
+      if(h.y < -50) { h.y = canvas.height + 50; h.x = Math.random()*canvas.width; }
+      drawHeart(ctx, h.x, h.y, h.size, h.color, h.opacity);
+    });
+
+    requestAnimationFrame(drawFinale);
+  }
+  drawFinale();
+}
+
+function fireConfetti() {
+  const emojis = ['❤️','💕','💖','💗','🌹','✨','💫','💌','🌸','⭐','💝','💘'];
+  for(let i=0; i<80; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'cf-particle';
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      const dx = (Math.random()-0.5)*300;
+      const rot = (Math.random()-0.5)*720;
+      el.style.setProperty('--cfs', (Math.random()*1.5+0.8)+'rem');
+      el.style.setProperty('--cfd', (Math.random()*3+2.5)+'s');
+      el.style.setProperty('--cfdel', (Math.random()*0.5)+'s');
+      el.style.setProperty('--cfx', dx+'px');
+      el.style.setProperty('--cfr', rot+'deg');
+      el.style.left = Math.random()*100+'vw';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 6000);
+    }, i * 60);
+  }
+}
+
+/* ============================================================
+   COPY LINK
+============================================================ */
+function copyLink() {
+  const url = window.location.href;
+  navigator.clipboard.writeText(url).catch(()=>{});
+  const msg = document.getElementById('copiedMsg');
+  if(msg) { msg.style.opacity='1'; setTimeout(()=>msg.style.opacity='0',3000); }
+}
+</script>
+</body>
+</html>
